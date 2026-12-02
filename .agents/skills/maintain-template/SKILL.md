@@ -9,26 +9,24 @@ description: テンプレートの定期メンテを頼まれたときに使う�
 コンポーネントを更新する。調査は合意なしで最後まで進め、変更は方針を示して合意を
 得てから行う（[AGENTS.md](../../../AGENTS.md)「作業の進め方」）。
 
-作業ファイルは `temp/<YYYYMMDD>_template-maintenance/` に置く。コマンドは Git Bash
-（Bash ツール）の書き方で示す。社内のリポジトリは読むだけにし、fetch・checkout もしない。
+作業ファイルは `temp/<YYYYMMDD>_template-maintenance/` に置く。コマンドは PowerShell 7
+の書き方で示す。社内のリポジトリは読むだけにし、fetch・checkout もしない。
 
 ## 手順 1: 社内プロジェクトを俯瞰する
 
 GitHub の org と手元のクローンの両方を見る。手元は古いことがあるので、比較は
 `origin/main` で行う。
 
-```bash
+```powershell
 gh repo list standardsystem --limit 200 --json name,updatedAt,primaryLanguage,description
-cd /c/Projects
-for d in */*; do
-  [ -d "$d/.git" ] || continue
-  m=""
-  for f in AGENTS.md .mise.toml .golangci.yml .markdownlint-cli2.yaml .gitattributes \
-           .agents/skills .claude/settings.json .github/workflows .pre-commit-config.yaml; do
-    [ -e "$d/$f" ] && m="$m $f"
-  done
-  echo "$(git -C "$d" log -1 --format=%cs) $d :$m"
-done | sort -r
+$marks = 'AGENTS.md', '.mise.toml', '.golangci.yml', '.markdownlint-cli2.yaml', '.gitattributes',
+         '.agents/skills', '.claude/settings.json', '.github/workflows', '.pre-commit-config.yaml'
+$rows = foreach ($d in Get-ChildItem C:\Projects\*\* -Directory) {
+  if (-not (Test-Path "$($d.FullName)/.git")) { continue }
+  $m = $marks.Where({ Test-Path (Join-Path $d.FullName $_) })
+  "$(git -C $d.FullName log -1 --format=%cs 2>$null) $($d.Parent.Name)/$($d.Name) : $m"
+}
+$rows | Sort-Object -Descending
 ```
 
 - 足場ファイルがそろっていて最近更新されたものが比較の対象。テンプレートから作った
@@ -38,14 +36,15 @@ done | sort -r
 
 ## 手順 2: 足場ファイルを比べる
 
-```bash
-export MSYS_NO_PATHCONV=1   # Git Bash が "origin/main:<path>" をパスとして書き換えるのを防ぐ
-T=/c/Projects/STANDARDSYSTEM/go-agent-template
-cd <比較先のリポジトリ>
-for f in .mise.toml .github/workflows/ci.yml .golangci.yml .claude/settings.json \
-         .gitattributes .markdownlint-cli2.yaml .gitignore; do
-  echo "#### $f"; diff -u "$T/$f" <(git show "origin/main:$f" 2>&1)
-done
+```powershell
+$T = 'C:/Projects/STANDARDSYSTEM/go-agent-template'
+Set-Location <比較先のリポジトリ>
+foreach ($f in '.mise.toml', '.github/workflows/ci.yml', '.golangci.yml', '.claude/settings.json',
+               '.gitattributes', '.markdownlint-cli2.yaml', '.gitignore') {
+  "#### $f"
+  # 2>&1 を付けない。付けると PowerShell が行を受け直し、改行が CRLF になって全行が差分に出る
+  git show "origin/main:$f" | git diff --no-index -- "$T/$f" -
+}
 ```
 
 あわせて、採用の広さを grep で数える（例: `govulncheck`、`actionlint`、`run_windows`、
@@ -82,7 +81,7 @@ develop-method-research（エージェンティック開発の手法調査）の
   （注釈付きタグ）なら、`gh api repos/<owner>/<repo>/git/tags/<sha> --jq .object.sha` で
   コミットまでたどる
 
-```bash
+```powershell
 gh api repos/<owner>/<repo>/git/refs/tags/<tag> --jq '.object.type+" "+.object.sha'
 ```
 
@@ -105,12 +104,13 @@ gh api repos/<owner>/<repo>/git/refs/tags/<tag> --jq '.object.type+" "+.object.s
 
 ## 手順 7: 検証する
 
-```bash
+```powershell
 mise install            # 新しい版を入れる
 mise run info           # 版を確かめる
 mise run check          # vet + lint (Go / Markdown / Actions) + vuln + test
 claude plugin validate ./.agents   # yomiyasu を更新したとき
-git ls-files --eol | awk '($1 == "i/crlf" || $1 == "i/mixed") && $3 != "attr/-text"'
+# CI の改行コード検査と同じ判定。何も出なければよい
+git ls-files --eol | Where-Object { $c = -split $_; $c[0] -in 'i/crlf', 'i/mixed' -and $c[2] -ne 'attr/-text' }
 ```
 
 markdownlint の版上げで新しいルールの違反が出たら本文を直す。設定で無効にするのは、
