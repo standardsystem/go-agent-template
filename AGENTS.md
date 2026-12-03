@@ -224,6 +224,7 @@ Markdown を作成・編集するときは lint（`mise run lint:docs`。設定�
 | [scaffold-new-tool](.agents/skills/scaffold-new-tool/SKILL.md) | `cmd/cli/` への Go CLI の追加 |
 | [diagnose-command-failure](.agents/skills/diagnose-command-failure/SKILL.md) | コマンドの先頭バイト欠落・文字化けの診断 |
 | [maintain-template](.agents/skills/maintain-template/SKILL.md) | テンプレートの定期メンテ（社内プロジェクトの俯瞰、取り込み、版の更新） |
+| [read-youtube-video](.agents/skills/read-youtube-video/SKILL.md) | YouTube 動画の概要欄・文字起こしを読んで要約・抽出するとき |
 | [yomiyasu](.agents/skills/yomiyasu/SKILL.md) | 名前を出して日本語の推敲を頼まれたとき（上流から同梱） |
 
 - Codex はこの場所を自動で見つける（`$git-commit-push` のように名前でも指定できる）。
