@@ -134,7 +134,7 @@ markdownlint の版上げで新しいルールの違反が出たら本文を直�
 | Windows で `test` から `-race` を外す（`run_windows`） | n-df-load-chart | 1 件のみ。`test:short` で代替できる |
 | INTERNAL_LIBS.md と `internal/` の整合検査 | n-df-load-chart | 1 件のみ |
 | 課題管理（自社 Issue Tracker・MCP）の節を AGENTS.md に | develop-method-research、keiei | 固有の値が主で、AGENTS.md が 20 KB を超えるため |
-| settings.json の `ask`（commit / push）・`deny`（`.mcp.json` の読み取り） | 社内調査 DEV_RSCH-6・7 | 採用プロジェクトが無い。2026-11-04 に利用者の判断で見送り |
+| settings.json の `ask`（commit / push）・`deny`（`.mcp.json` の読み取り） | 社内調査 DEV_RSCH-6・7 | 2026-11-04 に利用者の判断で見送り。2026-12-14 に allow の絞り込みと deny（強制 push 等）だけ採用。commit / push は allow に無いので既定のモードでは確認が出る。auto / bypass を使うプロジェクトが出たら `ask` を再検討 |
 | Stop フックで lint を回す | 社内調査 DEV_RSCH-9 | 採用プロジェクトが無い |
 | AGENTS.md の縮減（Claude Code の節を `.claude/rules/` へ） | 社内調査 DEV_RSCH-2 | 構成の変更が大きく、定期メンテの範囲外 |
 | Office の一時ファイル `~$*` を `.gitignore` に | minamiurawa | 1 件のみ |

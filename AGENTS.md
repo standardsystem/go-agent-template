@@ -259,8 +259,10 @@ Markdown を作成・編集するときは lint（`mise run lint:docs`。設定�
   （フロントマターに `name` / `description` / `tools`）に置いて追跡し、個人用は
   `~/.claude/agents/` に置く。該当タスクを受けたらまず起動を提案し、承認を得てから
   起動する。起動しない場合も、定義に書かれたチェックリストは本体の作業に適用する
-- [.claude/settings.json](.claude/settings.json) はチーム共有の設定（検証系コマンドの許可と
-  Ponytail プラグインの有効化）。個人のパス・コネクタの許可・autoMode の追加許可は
+- [.claude/settings.json](.claude/settings.json) はチーム共有の設定（検証系コマンドの許可、
+  強制 push・マージ・作業の破棄・認証情報の読み取りの拒否、Ponytail プラグインの有効化）。
+  allow にはファイルを書き換えないコマンドだけを個別に足す（`mise run *` のような広い許可は
+  書かない）。deny は文字列照合の保険であり、main の保護は GitHub のブランチ保護で行う。個人のパス・コネクタの許可・autoMode の追加許可は
   `.claude/settings.local.json`（Git 管理外）に書く。MCP の設定（`.mcp.json`）は認証情報を
   含みうるので Git 管理外
 - Ponytail プラグイン（`/ponytail-review` 等）の導入と使い方は
